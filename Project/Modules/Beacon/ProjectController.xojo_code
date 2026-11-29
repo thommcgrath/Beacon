@@ -531,7 +531,8 @@ Protected Class ProjectController
 		    
 		    SaveData = Self.mProject.SaveData(Self.mIdentity, AdditionalProperties)
 		    If (SaveData Is Nil) = False And SaveData.Size > 0 Then
-		      Self.mDestination.File.Write(SaveData)
+		      Var Destination As FolderItem = Self.mDestination.File
+		      Destination.Write(SaveData)
 		      Saved = True
 		    End If
 		  Catch Err As RuntimeException
