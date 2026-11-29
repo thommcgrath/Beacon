@@ -1749,7 +1749,7 @@ Protected Module Beacon
 
 	#tag Method, Flags = &h0
 		Function SupportsRestarts(Extends Provider As Beacon.HostingProvider, Project As Beacon.Project, Profile As Beacon.ServerProfile) As Boolean
-		  Return Provider.HasFeatures(Project, Profile, HostFeatures.Status And HostFeatures.Restarts)
+		  Return Provider.HasFeatures(Project, Profile, HostFeatures.Status Or HostFeatures.Restarts)
 		End Function
 	#tag EndMethod
 
@@ -1767,7 +1767,7 @@ Protected Module Beacon
 
 	#tag Method, Flags = &h0
 		Function SupportsStopMessages(Extends Provider As Beacon.HostingProvider, Project As Beacon.Project, Profile As Beacon.ServerProfile) As Boolean
-		  Return Provider.HasFeatures(Project, Profile, HostFeatures.Status And HostFeatures.Restarts And HostFeatures.StopMessages)
+		  Return Provider.HasFeatures(Project, Profile, HostFeatures.Status Or HostFeatures.Restarts Or HostFeatures.StopMessages)
 		End Function
 	#tag EndMethod
 
