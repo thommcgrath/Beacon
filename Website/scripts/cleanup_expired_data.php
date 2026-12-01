@@ -9,6 +9,7 @@ $clauses = [
 	'public.application_auth_flows' => 'expiration < CURRENT_TIMESTAMP',
 	'public.oauth_requests' => 'expiration < CURRENT_TIMESTAMP',
 	'public.device_auth_flows' => 'expiration < CURRENT_TIMESTAMP',
+	'public.users' => 'delete_after IS NOT NULL AND delete_after < CURRENT_TIMESTAMP',
 ];
 $cleaningNeeded = [];
 foreach ($clauses as $table => $clause) {
