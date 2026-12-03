@@ -552,21 +552,30 @@ abstract class BeaconCloudStorage {
 		return true;
 	}
 
-	public static function DeleteFile(string $remote_path): void {
+	public static function DeleteFile(string $remote_path): bool {
 		$remote_path = static::CleanupRemotePath($remote_path);
+		$database = BeaconCommon::Database();
+		$database->BeginTransaction();
+
+		$rows = $database->Query('SELECT EXISTS(SELECT 1 FROM public.usercloud WHERE remote_path = $1) AS exists;', $remote_path);
+		if ($rows->Field('exists') === false) {
+			$database->Rollback();
+			return false;
+		}
+
 		$local_path = static::LocalPath($remote_path);
 		if (file_exists($local_path)) {
 			static::DeleteLocalPath($local_path);
 		}
 
 		$hostname = gethostname();
-		$database = BeaconCommon::Database();
-		$database->BeginTransaction();
 		$database->Query('UPDATE usercloud SET modified = CURRENT_TIMESTAMP, deleted = TRUE WHERE remote_path = $1;', $remote_path);
 		$database->Query('DELETE FROM usercloud_queue WHERE remote_path = $1;', $remote_path);
 		$database->Query('DELETE FROM usercloud_cache WHERE hostname = $1 AND remote_path = $2;', $hostname, $remote_path);
 		$database->Query('INSERT INTO usercloud_queue (hostname, remote_path, request_method) VALUES ($1, $2, $3);', $hostname, $remote_path, 'DELETE');
 		$database->Commit();
+
+		return true;
 	}
 
 	public static function VersionsForFile(string $remotePath, ?string $overrideBucketPath = null): array|bool {

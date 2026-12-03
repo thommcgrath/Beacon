@@ -58,7 +58,9 @@ function handleRequest(array $context): ?Response {
 			return Response::NewJsonError('Something went wrong', null, 500);
 		}
 	case 'DELETE /files/{...filePath}':
-		BeaconCloudStorage::DeleteFile($remote_path);
+		if (BeaconCloudStorage::DeleteFile($remote_path) === false) {
+			return Response::NewJsonError('File not found', null, 404);
+		}
 
 		$eventBody = [];
 		if (isset($_SERVER['HTTP_X_BEACON_DEVICE_ID'])) {
