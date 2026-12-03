@@ -5,11 +5,21 @@ abstract class BeaconCloudStorage {
 	const FAILED_TO_WARM_CACHE = 500;
 	const STORAGE_LIMIT = 2147483648;
 
-	private static function CleanupRemotePath(string $remote_path): string {
-		if (substr($remote_path, 0, 1) != '/') {
-			$remote_path = '/' . $remote_path;
+	private static function CleanupRemotePath(string $remotePath): string {
+		if (substr($remotePath, 0, 1) != '/') {
+			$remotePath = '/' . $remotePath;
 		}
-		return $remote_path;
+
+		do {
+			$before = $remotePath;
+			$remotePath = str_replace(['../', './', '//', '\\'], '/', $remotePath);
+			$remotePath = preg_replace('/[[:^print:]]/', '', $remotePath);
+			if ($remotePath === $before) {
+				break;
+			}
+		} while (true);
+
+		return $remotePath;
 	}
 
 	private static function LocalPath(string $remote_path, ?string $version_id = null): string {
@@ -467,6 +477,8 @@ abstract class BeaconCloudStorage {
 	}
 
 	public static function PutFile(string $remote_path, string|array $file_contents): bool {
+		$remote_path = static::CleanupRemotePath($remote_path);
+
 		// determine if the file has changed
 		$legacy_mode = is_array($file_contents) === false;
 		if ($legacy_mode) {
@@ -503,7 +515,6 @@ abstract class BeaconCloudStorage {
 		static::CleanupLocalCache($filesize);
 
 		// store the file locally
-		$remote_path = static::CleanupRemotePath($remote_path);
 		$local_path = static::LocalPath($remote_path);
 		$content_type = static::MimeForPath($local_path);
 		$parent = dirname($local_path);
