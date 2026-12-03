@@ -1,6 +1,7 @@
 <?php
 
 use BeaconAPI\v4\{ContentPack, ContentPackDiscoveryResult, Core, Response};
+use JsonStream\JsonStream;
 
 function handleRequest(array $context): Response {
 	$contentPackId = strtolower($context['pathParameters']['contentPackId']);
@@ -15,8 +16,7 @@ function handleRequest(array $context): Response {
 	$database = BeaconCommon::Database();
 
 	try {
-		$archive = new PharData($archivePath);
-		$manifest = json_decode($archive['Manifest.json']->getContent(), true);
+		$manifest = json_decode(file_get_contents('phar://' . $archivePath . '/Manifest.json'), true);
 		if ($manifest['minVersion'] > 7) {
 			$archive = null;
 			unlink($archivePath);
@@ -28,22 +28,9 @@ function handleRequest(array $context): Response {
 		}
 		$filename = $files[0];
 
-		$mainData = json_decode($archive[$filename]->getContent(), true);
-		$archive = null;
-		$payloads = $mainData['payloads'];
-		foreach ($payloads as $payload) {
-			$gameId = $payload['gameId'];
-			if (array_key_exists('contentPacks', $payload) === false) {
-				continue;
-			}
-
-			$contentPacks = $payload['contentPacks'];
-			if (count($contentPacks) <> 1) {
-				unlink($archivePath);
-				return Response::NewJsonError('Too many mods included.', null, 400);
-			}
-
-			$contentPackInfo = $contentPacks[0];
+		$reader = JsonStream::read('phar://' . $archivePath . '/' . $filename, ['jsonPath' => '$.payloads[*].contentPacks[*]']);
+		foreach ($reader->readItems() as $contentPackInfo) {
+			$gameId = $contentPackInfo['gameId'];
 			if ($contentPackId !== $contentPackInfo['contentPackId']) {
 				unlink($archivePath);
 				return Response::NewJsonError('Wrong mod included for this url.', null, 400);
@@ -75,6 +62,8 @@ function handleRequest(array $context): Response {
 			unlink($archivePath);
 			return Response::NewJson($contentPackDiscoveryResult, 200);
 		}
+
+		return Response::NewJsonError('Archive contained nothing to upload.', null, 400);
 	} catch (Exception $err) {
 		if ($database->InTransaction()) {
 			$database->Rollback();
@@ -82,7 +71,7 @@ function handleRequest(array $context): Response {
 		if (file_exists($archivePath)) {
 			unlink($archivePath);
 		}
-		return Response::NewJsonError('Encountered an error unpacking mod data.', $err->getMessage(), 400);
+		return Response::NewJsonError('Encountered a error unpacking mod data.', $err->getMessage(), 400);
 	}
 }
 

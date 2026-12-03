@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "dff850ef41352a2eb6b3f044ec3363a2",
+    "content-hash": "07f155af4d813add9f7cc9eb7e731eb7",
     "packages": [
         {
             "name": "erusev/parsedown",
@@ -62,6 +62,71 @@
             ],
             "time": "2026-02-16T11:41:01+00:00",
             "published-time": "2026-02-16T12:37:29+00:00"
+        },
+        {
+            "name": "funkyoz/json-stream",
+            "version": "1.2.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/FunkyOz/json-stream.git",
+                "reference": "ebbea4cc047961b4b54117ec4c247e99192b3862"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/FunkyOz/json-stream/zipball/ebbea4cc047961b4b54117ec4c247e99192b3862",
+                "reference": "ebbea4cc047961b4b54117ec4c247e99192b3862",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.1"
+            },
+            "require-dev": {
+                "laravel/pint": "^1.0",
+                "pestphp/pest": "^2.0 || ^3.8 || ^4.2",
+                "pestphp/pest-plugin-type-coverage": "^2.0 || ^3.6 || ^4.0",
+                "phpstan/phpstan": "^1.0 || ^2.0",
+                "rector/rector": "^1.0 || ^2.3",
+                "symfony/var-dumper": "^6.4"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "JsonStream\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Lorenzo Dessimoni",
+                    "email": "lorenzo.dessimoni@gmail.com"
+                }
+            ],
+            "description": "High-performance PHP library for streaming JSON parsing with constant memory usage.",
+            "keywords": [
+                "json",
+                "json-stream",
+                "php",
+                "stream"
+            ],
+            "support": {
+                "issues": "https://github.com/FunkyOz/json-stream/issues",
+                "source": "https://github.com/FunkyOz/json-stream/tree/v1.2.0"
+            },
+            "funding": [
+                {
+                    "url": "https://www.buymeacoffee.com/funkyoz",
+                    "type": "buy_me_a_coffee"
+                },
+                {
+                    "url": "https://github.com/FunkyOz",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-03-10T09:19:18+00:00",
+            "published-time": "2026-03-10T09:20:09+00:00"
         },
         {
             "name": "halaxa/json-machine",
