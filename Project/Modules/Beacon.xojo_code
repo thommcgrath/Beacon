@@ -738,15 +738,7 @@ Protected Module Beacon
 		      Return JSONItem(Source).ToString(Not Pretty)
 		    End If
 		    
-		    Var Result As String = Xojo.GenerateJSON(Source, Pretty)
-		    #if TargetARM And XojoVersion < 2022.01
-		      If Pretty Then
-		        // feedback://showreport?report_id=66705
-		        Var Temp As New JSONMBS(Result)
-		        Result = Temp.ToString(True)
-		      End If
-		    #endif
-		    Return Result
+		    Return Xojo.GenerateJSON(Source, Pretty)
 		  #endif
 		End Function
 	#tag EndMethod

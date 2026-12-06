@@ -5,10 +5,10 @@ Protected Module UITweaks
 		  #if TargetMacOS
 		    If SystemInformationMBS.IsTahoe Then
 		      mButtonTweak = New ControlTweak(-2, 4)
-		      mFieldTweak = New ControlTweak(-2, 4)
-		      mSmallFieldTweak = New ControlTweak(-1, 2)
+		      mFieldTweak = New ControlTweak(-1, 2)
+		      mSmallFieldTweak = New ControlTweak(0, 0)
 		      mMenuTweak = New ControlTweak(-2, 4)
-		      mComboBoxTweak = New ControlTweak(-2, 4)
+		      mComboBoxTweak = New ControlTweak(-1, 2)
 		    Else
 		      mButtonTweak = New ControlTweak(0, 0)
 		      mFieldTweak = New ControlTweak(0, 0)
