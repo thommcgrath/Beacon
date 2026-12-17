@@ -9,17 +9,14 @@ while (ob_get_level() > 0) {
 
 $database = BeaconCommon::Database();
 
-$currency_codes = [];
-$results = $database->Query("SELECT code FROM public.currencies WHERE code != 'USD';");
+$currencyCodes = [];
+$results = $database->Query("SELECT code FROM public.currencies WHERE code != 'EUR';");
 while ($results->EOF() === false) {
-	$currency_codes[] = $results->Field('code');
+	$currencyCodes[] = $results->Field('code');
 	$results->MoveNext();
 }
 
-$curl = curl_init('https://api.apilayer.com/exchangerates_data/latest?base=USD&symbols=' . implode(',', $currency_codes));
-curl_setopt($curl, CURLOPT_HTTPHEADER, [
-	'apikey: ' . BeaconCommon::GetGlobal('APILayer Key')
-]);
+$curl = curl_init('https://api.apilayer.net/exchangerate/v1/latest?symbols=' . implode(',', $currencyCodes) . '&access_key=' . urlencode(BeaconCommon::GetGlobal('APILayer Key')));
 curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
 $body = curl_exec($curl);
 $status = curl_getinfo($curl, CURLINFO_HTTP_CODE);
@@ -31,9 +28,14 @@ if ($status !== 200) {
 $response = json_decode($body, true);
 $rates = $response['rates'];
 
+$usdMultiplier = $rates['USD'];
+$rates['EUR'] = 1.0;
+unset($rates['USD']);
+
 $database->BeginTransaction();
 foreach ($rates as $code => $rate) {
-	$database->Query('UPDATE public.currencies SET usd_conversion_rate = $2 WHERE code = $1 AND usd_conversion_rate != $2;', $code, $rate);
+	$usdRate = $rate / $usdMultiplier;
+	$database->Query('UPDATE public.currencies SET usd_conversion_rate = $2 WHERE code = $1 AND usd_conversion_rate != $2;', $code, $usdRate);
 }
 $database->Commit();
 
