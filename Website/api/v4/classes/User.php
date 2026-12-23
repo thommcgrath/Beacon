@@ -43,6 +43,7 @@ class User extends DatabaseObject implements JsonSerializable {
 	protected ?array $subscriptions = null;
 	protected ?string $stripeId = null;
 	protected string $securityModel = self::SecurityModelAnonymous;
+	protected ?float $deleteAfter = null;
 
 	public function __construct(BeaconRecordSet $row) {
 		$this->backupCodes = null;
@@ -64,6 +65,7 @@ class User extends DatabaseObject implements JsonSerializable {
 		$this->username = $row->Field('username') ?? 'Anonymous';
 		$this->stripeId = $row->Field('stripe_id');
 		$this->securityModel = $row->Field('security_model');
+		$this->deleteAfter = is_null($row->Field('delete_after')) === false ? floatval($row->Field('delete_after')) : null;
 
 		if (is_null($this->username) === false && is_null($this->cloudKey) === true) {
 			$this->cloudKey = bin2hex(BeaconEncryption::RSAEncrypt($this->publicKey, static::GenerateCloudKey()));
@@ -89,6 +91,7 @@ class User extends DatabaseObject implements JsonSerializable {
 			new DatabaseObjectProperty('requirePasswordChange', ['columnName' => 'require_password_change']),
 			new DatabaseObjectProperty('stripeId', ['columnName' => 'stripe_id', 'required' => false, 'editable' => DatabaseObjectProperty::kEditableNever]),
 			new DatabaseObjectProperty('securityModel', ['columnName' => 'security_model', 'required' => false, 'editable' => DatabaseObjectProperty::kEditableAlways]),
+			new DatabaseObjectProperty('deleteAfter', ['columnName' => 'delete_after', 'required' => false, 'editable' => DatabaseObjectProperty::kEditableNever, 'accessor' => 'EXTRACT(EPOCH FROM %%COLUMN%%)']),
 		]);
 	}
 
@@ -358,6 +361,47 @@ class User extends DatabaseObject implements JsonSerializable {
 
 	public function UsesModernSecurity(): bool {
 		return ($this->securityModel === self::SecurityModelStandard || $this->securityModel === self::SecurityModelEnhanced);
+	}
+
+	public function DeleteAfter(): ?float {
+		return $this->deleteAfter;
+	}
+
+	public function IsDeletePending(): bool {
+		return is_null($this->deleteAfter) === false;
+	}
+
+	public function ExpectedDelete(): ?float {
+		if (is_null($this->deleteAfter)) {
+			return null;
+		}
+
+		// Runs as 12:03 AM daily
+		return (ceil($this->deleteAfter / 86400) * 86400) + 180;
+	}
+
+	public function ScheduleDelete(): void {
+		if ($this->IsDeletePending()) {
+			return;
+		}
+
+		$database = BeaconCommon::Database();
+		$database->BeginTransaction();
+		$rows = $database->Query('UPDATE public.users SET delete_after = CURRENT_TIMESTAMP + $2::INTERVAL WHERE user_id = $1 RETURNING EXTRACT(EPOCH FROM delete_after) AS delete_after;', $this->userId, '20 days');
+		$database->Commit();
+		$this->deleteAfter = $rows->Field('delete_after');
+	}
+
+	public function CancelDelete(): void {
+		if ($this->IsDeletePending() === false) {
+			return;
+		}
+
+		$database = BeaconCommon::Database();
+		$database->BeginTransaction();
+		$database->Query('UPDATE public.users SET delete_after = NULL WHERE user_id = $1;', $this->userId);
+		$database->Commit();
+		$this->deleteAfter = null;
 	}
 
 	/* !Two Factor Authentication */

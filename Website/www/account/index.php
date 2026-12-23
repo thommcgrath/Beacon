@@ -48,6 +48,9 @@ if ($user->IsAnonymous() === false) {
 	<h1><?php echo htmlentities($user->Username()); ?><span class="user-suffix">#<?php echo htmlentities($user->Suffix()); ?></span></h1>
 	<span class="subtitle"><a href="/account/auth/redeem?return=<?php echo urlencode('/'); ?>" title="Sign Out">Sign Out</a></span>
 </div>
+<?php if ($user->IsDeletePending()) {?><div class="notice-block notice-warning my-4">
+	This Beacon account is scheduled for deletion. You see the <a href="#profile">Profile</a> section for more details.
+</div><?php } ?>
 <div class="page-panel" id="panel-account">
 	<div class="page-panel-nav">
 		<ul>

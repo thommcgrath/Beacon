@@ -25,3 +25,41 @@ $suggested_username = $results->Field('username');
 		<p class="text-right"><input type="submit" id="email_action_button" value="Save Email" disabled></p>
 	</form>
 </div>
+<div class="visual-group">
+	<h3>Delete Account</h3>
+	<?php
+	$bulletpoints = [
+		'Your account will remain fully functional until deletion.',
+		'Once the account is deleted, there is no possibility of recovery.',
+		'Purchases remain associated to the account email address. A new account created with the same email address will have access to purchased licenses.',
+		'As a reminder, Beacon does not store personally identifiable information. IP addresses are anonymized, and email addresses are hashed.',
+	];
+
+	if ($user->IsDeletePending()) {
+		$deleteTime = new DateTime('@' . $user->ExpectedDelete());
+
+		echo '<p>Your account is scheduled for deletion. The expected time of deletion is <time datetime="' . htmlentities($deleteTime->format('c')) . '">' . htmlentities($deleteTime->format('Y-m-d')) . ' at ' . htmlentities($deleteTime->format('H:i:s')) . ' UTC</time>.</p>' . PHP_EOL;
+	} else {
+		$bulletpoints = array_merge([
+			'Your account will be scheduled for deletion during the daily cleanup process after a waiting period of no less than 20 days.',
+			'You will be informed of your exact deletion time.',
+		], $bulletpoints);
+		echo '<p>You can close your Beacon account using the button below. Here&apos;s what will happen:</p>' . PHP_EOL;
+	}
+
+	echo '<ul>' . PHP_EOL;
+	foreach ($bulletpoints as $bulletpoint) {
+		echo '<li>' . htmlentities($bulletpoint) . '</li>' . PHP_EOL;
+	}
+	echo '</ul>' . PHP_EOL;
+
+	echo '<p class="text-center">';
+	if ($user->IsDeletePending()) {
+		echo '<button id="account-delete-button" class="green" beacon-cancel="true">Cancel</button>';
+	} else {
+		echo '<button id="account-delete-button" class="red">Delete My Beacon Account</button>';
+	}
+	echo '</p>' . PHP_EOL;
+
+	?>
+</div>

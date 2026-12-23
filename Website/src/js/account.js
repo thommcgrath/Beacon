@@ -3,7 +3,7 @@
 import { BeaconPagePanel } from "./classes/BeaconPagePanel.js";
 import { BeaconDialog, SecureOptionForcePassword, SecureOptionUseSecret } from "./classes/BeaconDialog.js";
 import { BeaconWebRequest } from "./classes/BeaconWebRequest.js";
-import { randomUUID, readFile, recursiveBase64StrToArrayBuffer, arrayBufferToBase64, testPasskeySupport, signalRemovedPasskey } from "./common.js";
+import { randomUUID, readFile, recursiveBase64StrToArrayBuffer, arrayBufferToBase64, testPasskeySupport, signalRemovedPasskey, formatDates } from "./common.js";
 
 document.addEventListener('beaconRunAccountPanel', ({accountProperties}) => {
 	let knownVulnerablePassword = '';
@@ -205,6 +205,73 @@ document.addEventListener('beaconRunAccountPanel', ({accountProperties}) => {
 				}
 
 				BeaconDialog.show('Unable to change email address', errorMessage);
+			}
+		});
+	}
+
+	const deleteAccountButton = document.getElementById('account-delete-button');
+	if (deleteAccountButton) {
+		const isCancelButton = deleteAccountButton.getAttribute('beacon-cancel') === 'true';
+		deleteAccountButton.addEventListener('click', async (ev) => {
+			ev.preventDefault();
+
+			if (isCancelButton) {
+				try {
+					await BeaconWebRequest.post('/account/actions/deleteAccount');
+					await BeaconDialog.show('Account Deletion Cancelled', 'Your Beacon account is no longer scheduled for deletion.');
+					window.location.reload();
+				} catch (err) {
+					let errorMessage = err?.message ?? 'Unknown error';
+					const errorCode = err?.code ?? '';
+
+					switch (errorCode) {
+					case 'UNAUTHORIZED':
+						errorMessage = 'Your session is not valid. Reload this page.';
+						break;
+					case 'FORBIDDEN':
+						errorMessage = 'You probably shouldn\'t be doing that.';
+						break;
+					case 'INCORRECT_CHALLENGE':
+						errorMessage = 'In a normal world, you would not be seeing this message. Yet here we are. Reload the page to try the process again to start a new identity verification.';
+						break;
+					}
+
+					BeaconDialog.show('Could not cancel account deletion', errorMessage);
+				}
+				return;
+			}
+
+			try {
+				const {challenge} = await BeaconDialog.secureConfirm(identityVerificationOptions, 'deleteAccount', 'Please confirm your identity to continue.');
+				identityChallenge = challenge;
+			} catch {
+				return;
+			}
+
+			const params = new URLSearchParams();
+			params.append('identityChallenge', identityChallenge);
+
+			try {
+				await BeaconWebRequest.post('/account/actions/deleteAccount', params);
+				await BeaconDialog.show('Account Deletion Scheduled', 'Your Beacon account has been scheduled for deletion. After the page reloads, you will see your scheduled deletion time.');
+				window.location.reload();
+			} catch (err) {
+				let errorMessage = err?.message ?? 'Unknown error';
+				const errorCode = err?.code ?? '';
+
+				switch (errorCode) {
+				case 'UNAUTHORIZED':
+					errorMessage = 'Your session is not valid. Reload this page.';
+					break;
+				case 'FORBIDDEN':
+					errorMessage = 'You probably shouldn\'t be doing that.';
+					break;
+				case 'INCORRECT_CHALLENGE':
+					errorMessage = 'In a normal world, you would not be seeing this message. Yet here we are. Reload the page to try the process again to start a new identity verification.';
+					break;
+				}
+
+				BeaconDialog.show('Could not schedule account deletion', errorMessage);
 			}
 		});
 	}
@@ -1363,4 +1430,6 @@ document.addEventListener('beaconRunAccountPanel', ({accountProperties}) => {
 			navigator.clipboard.writeText(securityModelSecretRevealField.value);
 		});
 	}
+
+	formatDates(true, true);
 });
