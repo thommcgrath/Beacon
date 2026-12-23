@@ -2,7 +2,7 @@
 title: Set Launch Options
 has_children: false
 parent: Beacon Open Hosting API
-nav_order: 9
+nav_order: 10
 ---
 # {{page.title}}
 

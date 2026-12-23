@@ -2,7 +2,7 @@
 title: Start a Server
 has_children: false
 parent: Beacon Open Hosting API
-nav_order: 5
+nav_order: 6
 ---
 # {{page.title}}
 

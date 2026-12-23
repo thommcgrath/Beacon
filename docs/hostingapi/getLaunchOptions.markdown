@@ -2,7 +2,7 @@
 title: Get Launch Options
 has_children: false
 parent: Beacon Open Hosting API
-nav_order: 8
+nav_order: 9
 ---
 # {{page.title}}
 

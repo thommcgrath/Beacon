@@ -2,7 +2,7 @@
 title: Download a File
 has_children: false
 parent: Beacon Open Hosting API
-nav_order: 3
+nav_order: 4
 ---
 # {{page.title}}
 

@@ -2,7 +2,7 @@
 title: License
 has_children: false
 parent: Beacon Open Hosting API
-nav_order: 11
+nav_order: 12
 ---
 # {{page.title}}
 

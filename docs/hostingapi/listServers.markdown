@@ -2,7 +2,7 @@
 title: List Servers
 has_children: false
 parent: Beacon Open Hosting API
-nav_order: 0
+nav_order: 1
 ---
 # {{page.title}}
 

@@ -2,7 +2,7 @@
 title: Get Server Details
 has_children: false
 parent: Beacon Open Hosting API
-nav_order: 1
+nav_order: 2
 ---
 # {{page.title}}
 
